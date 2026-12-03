@@ -1,0 +1,15 @@
+{
+  "codex": "codex",
+  "lake": "lake",
+  "mcp_command": ["lean-lsp-mcp"],
+  "author_model": "gpt-6.2-astra",
+  "matcher_model": "gpt-6.2-astra",
+  "search_model": "gpt-6.2-sol",
+  "reasoning_effort": "xhigh",
+  "max_rounds": 0,
+  "agent_timeout_seconds": 0,
+  "build_timeout_seconds": 0,
+  "keep_completed_cache": false,
+  "reference_libraries": {},
+  "library": null
+}

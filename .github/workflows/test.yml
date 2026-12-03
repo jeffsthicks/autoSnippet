@@ -1,0 +1,74 @@
+name: Cross-platform tests
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.11'
+      - name: Install pinned Lean and Lake
+        run: |
+          $release = '4.37.0-rc1'
+          switch ("$env:RUNNER_OS/$env:RUNNER_ARCH") {
+            'Linux/X64'   { $asset = 'linux.tar.zst';       $sha = '2e1bbb832870bb81b7131cb70b13aec2cc7ed9f22e2bdbb236b86076ae20382d' }
+            'Windows/X64' { $asset = 'windows.zip';         $sha = '632c448ffa1017b6387449834be6fab9870104c53ce76bb7703865ca8e0b697b' }
+            'macOS/ARM64' { $asset = 'darwin_aarch64.zip';  $sha = '5d3fa942a27d9dc21efc3de26060b9eda525ffab4f8766da525ef956163dc8aa' }
+            'macOS/X64'   { $asset = 'darwin.zip';          $sha = '9a8dc23f34c9b3b4aada7493e068502d7e3589a005cd396d214b1b523b227357' }
+            default       { throw "Unsupported runner $env:RUNNER_OS/$env:RUNNER_ARCH" }
+          }
+          $name = "lean-$release-$asset"
+          $archive = Join-Path $env:RUNNER_TEMP $name
+          curl --fail --silent --show-error --location --retry 3 --output $archive "https://github.com/leanprover/lean4/releases/download/v$release/$name"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $sha) { throw "Incorrect archive hash for $name" }
+          $destination = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'lean-dist')
+          if ($IsMacOS) { unzip -q $archive -d $destination.FullName } else { tar -xf $archive -C $destination.FullName }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $dist = Get-ChildItem -LiteralPath $destination.FullName -Directory | Select-Object -First 1
+          $bin = Join-Path $dist.FullName 'bin'
+          $lake = Join-Path $bin $(if ($IsWindows) { 'lake.exe' } else { 'lake' })
+          & $lake --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $bin >> $env:GITHUB_PATH
+          "AUTOFORMALIZER_TEST_LAKE=$lake" >> $env:GITHUB_ENV
+          $scratch = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'autoformalizer-tests')
+          "AUTOFORMALIZER_TEST_ROOT=$($scratch.FullName)" >> $env:GITHUB_ENV
+      - run: python -m pip install -r requirements-lean.lock -e ./viewer -e .
+      - name: Run unit, dashboard, Lake and Lean MCP tests
+        run: |
+          $env:AUTOFORMALIZER_TEST_MCP = (Get-Command lean-lsp-mcp -CommandType Application -ErrorAction Stop).Source
+          node --version
+          python -B -m unittest discover -s tests -v
+      - name: Run standalone Viewer tests
+        run: python -B -m unittest discover -s viewer/tests -v
+      - name: Build and exercise the installed reader
+        run: |
+          $wheels = Join-Path $env:RUNNER_TEMP 'wheels'
+          python -m pip wheel --wheel-dir $wheels ./viewer .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $reader = Join-Path $env:RUNNER_TEMP 'reader-env'
+          python -m venv $reader
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $reader $(if ($IsWindows) { 'Scripts/python.exe' } else { 'bin/python' })
+          & $python -m pip install --no-index --find-links $wheels autoformalizer
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-Location $env:RUNNER_TEMP
+          & $python -I (Join-Path $env:GITHUB_WORKSPACE 'tests/installed_wheel.py')

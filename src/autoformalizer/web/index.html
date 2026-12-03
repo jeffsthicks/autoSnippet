@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local runs, Lean proofs, and independent correspondence reviews.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Autoformalizer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="paper-reader.css">
+  <script src="mathjax-config.js" defer></script>
+  <script src="vendor/tex-svg.js" defer></script>
+  <script src="paper-reader.js" defer></script>
+  <script src="article.js" defer></script>
+  <script src="board.js" defer></script>
+  <script src="explorer.js" defer></script>
+  <script src="app.js" defer></script><script src="activity.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Autoformalizer home"><span class="mark">∀</span><span>Autoformalizer<small>Formalization workspace</small></span></a>
+    <div class="connection"><nav class="service-nav"><a href="snippets">Snippets</a><a href="library">Library</a><a href="explorer">Explorer</a><a href="activity" aria-current="page">Activity</a></nav><span id="connection" role="status">Connecting…</span><button id="refresh" class="secondary">Refresh</button></div>
+  </header>
+  <div id="error" class="error-banner" role="alert" hidden></div>
+  <details id="library-activity" class="contribution-activity" hidden></details>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Formalization runs">
+      <div class="sidebar-heading"><h2>Runs</h2><span id="run-count" class="count">0</span></div>
+      <label class="sr-only" for="search">Filter runs</label><input id="search" type="search" placeholder="Find a statement or run…">
+      <nav id="runs" aria-label="Select a run"><p class="muted">Loading runs…</p></nav>
+      <p class="sidebar-note">Local results<br><span>Updates every 5 seconds</span></p>
+    </aside>
+    <main>
+      <div id="empty" class="empty"><span class="empty-symbol">∀</span><h1>Your formalization workspace</h1><p>Loading retained runs and evidence…</p></div>
+      <div id="detail" hidden>
+        <div class="run-heading"><div><p class="eyebrow">RUN OVERVIEW</p><h1 id="title"></h1><p id="subtitle" class="muted"></p></div><span id="run-status" class="badge"></span></div>
+        <p id="activity" class="activity" role="status"></p>
+        <div id="notices"></div>
+        <div id="checks" class="checks" aria-label="Independent verification results"></div>
+        <div class="tabbar" role="tablist" aria-label="Run details">
+          <button id="tab-matching" role="tab" aria-controls="panel-matching" aria-selected="true" data-tab="matching">Article &amp; Lean</button>
+          <button id="tab-explorer" role="tab" aria-controls="panel-explorer" aria-selected="false" tabindex="-1" data-tab="explorer">Run review</button>
+          <button id="tab-code" role="tab" aria-controls="panel-code" aria-selected="false" tabindex="-1" data-tab="code">Lean source</button>
+          <button id="tab-logs" role="tab" aria-controls="panel-logs" aria-selected="false" tabindex="-1" data-tab="logs">Evidence &amp; logs</button>
+        </div>
+        <section id="panel-matching" role="tabpanel" aria-labelledby="tab-matching"><div id="review-summary" class="review-summary"></div><p id="math-status" class="muted" role="status"></p><div class="article-columns"><span>Written mathematics</span><span>Lean &amp; semantic correspondence</span></div><article id="statements" aria-label="Mathematical article with Lean correspondence"></article><div class="human-review"><div id="human-review"></div><form id="review-form" hidden><p>Record your review of the stored artifact and its correspondence to the original mathematics.</p><label for="reviewer">Reviewer name</label><input id="reviewer" name="reviewer" required maxlength="200"><label for="review-note">What did you check?</label><textarea id="review-note" name="note" required maxlength="4000" rows="3"></textarea><div class="review-actions"><button type="submit" name="decision" value="approve" class="review-approve">Approve whole artifact</button><button type="submit" name="decision" value="request_changes" class="secondary">Request changes</button></div><p id="review-message" role="status" aria-live="polite"></p></form></div></section>
+        <section id="panel-explorer" role="tabpanel" aria-labelledby="tab-explorer" hidden>
+          <p id="explorer-empty" class="muted"></p>
+          <div id="explorer-work" hidden>
+            <div class="explorer-index-controls"><button id="prepare-explorer" type="button" class="secondary">Prepare explorer index</button>
+              <span id="explorer-index-status" class="muted" role="status"></span><a id="shared-explorer" class="source-link" hidden>Open in library Explorer</a></div>
+            <label for="pair-select">Snippet and Lean statement</label>
+            <select id="pair-select"></select>
+            <div class="explorer-pair"><div class="pair-header"><strong id="pair-id"></strong><span id="pair-progress" class="muted"></span></div>
+              <p id="pair-passage-label" class="muted" role="status"></p>
+              <div id="pair-passage" role="region" aria-label="Matched source passage" tabindex="0"></div>
+              <p class="muted passage-search-hint">Highlight part of the passage to search Lean.</p>
+              <details id="pair-excerpt-detail"><summary>Exact matched excerpt</summary><pre id="pair-excerpt"></pre></details>
+              <details><summary>Exact snippet and correspondence</summary><pre id="pair-source"></pre><p id="pair-explanation"></p></details>
+              <button type="button" class="source-link" id="pair-article">View in article</button>
+            </div>
+            <section class="definition-board" id="definition-board" aria-labelledby="board-title"></section>
+            <div class="board-next"><button id="pair-next" type="button" class="secondary">Next unreviewed pair</button></div>
+            <details class="pair-review-details"><summary>Review history and change requests</summary><form id="pair-form"><p id="pair-review-target"></p><div id="pair-history"></div>
+              <label for="pair-reviewer">Reviewer name (optional)</label><input id="pair-reviewer" maxlength="200" autocomplete="name">
+              <label for="pair-note">Review note</label><textarea id="pair-note" maxlength="4000" rows="2"></textarea>
+              <div class="review-actions"><button type="submit" value="request_changes" class="secondary">Request changes</button>
+              </div>
+              <p id="pair-message" role="status"></p></form></details>
+          </div>
+        </section>
+        <section id="panel-code" role="tabpanel" aria-labelledby="tab-code" hidden>
+          <div class="panel-toolbar"><div><label for="file">Lean file</label><select id="file"></select></div><div class="toolbar-actions"><span id="file-origin" class="muted"></span><button id="copy" class="secondary">Copy code</button></div></div>
+          <p id="code-note" class="muted"></p><pre id="code" class="code" tabindex="0">Select a Lean file.</pre>
+        </section>
+        <section id="panel-logs" role="tabpanel" aria-labelledby="tab-logs" hidden>
+          <div class="panel-toolbar"><div><label for="round">Round</label><select id="round"></select></div><div><label for="log">Evidence</label><select id="log"></select></div></div>
+          <details class="verification"><summary>Build, axiom, and matching reports for this round</summary><pre id="verification"></pre></details>
+          <p id="log-note" class="muted">Showing retained output.</p><pre id="log-content" class="code" tabindex="0">No output yet.</pre>
+        </section>
+        <footer class="artifact"><div><span class="eyebrow">STORED ARTIFACT</span><code id="artifact-id">Not yet admitted</code></div><a id="download" class="button secondary" hidden>Download artifact</a></footer>
+        <details class="location"><summary>Run location</summary><code id="location"></code></details>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

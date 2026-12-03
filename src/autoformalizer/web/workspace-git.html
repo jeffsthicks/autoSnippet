@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workspace Git · Autoformalizer</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="service.js" defer></script>
+  <script src="workspace-git.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="mark">∀</span><span>Autoformalizer</span></a>
+    <nav class="service-nav"><a href="./">Back to workspace</a></nav>
+  </header>
+  <main class="annotated-article workspace-git">
+    <div class="workspace-git-actions">
+      <h1>Workspace Git</h1>
+      <button type="button" class="secondary" id="git-refresh">Refresh</button>
+    </div>
+    <p id="git-message" role="status">Loading Git status…</p>
+    <div id="git-status" hidden>
+      <p id="git-branch"></p>
+      <p class="muted"><code id="git-project"></code></p>
+      <p id="git-published" class="muted"></p>
+      <p id="git-problem" class="muted"></p>
+      <section>
+        <h2>Changes</h2>
+        <div id="git-changes"></div>
+        <div class="workspace-git-actions">
+          <button type="button" class="secondary" id="git-stage">Stage selected</button>
+          <button type="button" class="secondary" id="git-unstage">Unstage selected</button>
+        </div>
+      </section>
+      <form id="git-commit" hidden>
+        <h2>Commit staged changes</h2>
+        <p id="git-diff-note" class="muted" hidden>The diff preview is truncated. Use <code>git diff --cached</code> for the full diff.</p>
+        <pre id="git-diff" class="source-code" aria-label="Staged diff" tabindex="0"></pre>
+        <fieldset class="workspace-fields">
+          <label>Commit message <textarea name="message" rows="3" required maxlength="4000"></textarea></label>
+          <div><button type="submit">Commit staged changes</button></div>
+        </fieldset>
+      </form>
+      <section>
+        <h2>Push branch</h2>
+        <p id="git-no-remote" class="muted">Add a remote in the checkout with <code>git remote add origin &lt;url&gt;</code>, then refresh.</p>
+        <form id="git-push" hidden>
+          <fieldset class="workspace-fields">
+            <label>Remote <select name="remote"></select></label>
+            <p id="git-destination"></p>
+            <div><button type="submit">Push branch</button></div>
+          </fieldset>
+        </form>
+      </section>
+      <section>
+        <h2>Recent commits</h2>
+        <ul id="git-history"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

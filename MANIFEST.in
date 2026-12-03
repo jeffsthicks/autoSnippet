@@ -1,0 +1,5 @@
+include config.example.json requirements-lean.lock
+include tests/*.py tests/*.cjs
+include examples/arithmetic/statements.json
+include examples/arithmetic/project/Formalization.lean examples/arithmetic/project/lakefile.toml examples/arithmetic/project/lean-toolchain
+include docs/SERVICE_SPEC.md docs/REPOSITORY_COMPANION.md docs/RELEASE_0.1.0rc2.md

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New workspace · Autoformalizer</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="service.js" defer></script>
+  <script src="new-workspace.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="mark">∀</span><span>Autoformalizer</span></a>
+    <nav class="service-nav"><a href="./">Back to workspace</a></nav>
+  </header>
+  <main class="annotated-article">
+    <h1>New workspace</h1>
+    <form id="workspace-form">
+      <fieldset class="workspace-fields">
+        <label>Workspace name <input name="title" required maxlength="100" autofocus></label>
+        <label>Lean project
+          <select name="mode">
+            <option value="directory">Create a new Lake project</option>
+            <option value="project">Use an existing Git checkout</option>
+            <option value="remote">Import from Git</option>
+          </select>
+        </label>
+        <label id="workspace-repository" hidden>Git URL or local repository path
+          <input name="remote" maxlength="4096" spellcheck="false" disabled>
+        </label>
+        <label id="workspace-branch" hidden>Branch (optional)
+          <input name="branch" maxlength="240" spellcheck="false" aria-describedby="branch-hint" disabled>
+        </label>
+        <p id="branch-hint" class="muted" hidden>Leave blank to use the repository’s default branch.</p>
+        <label><span id="checkout-label">New checkout path (optional)</span> <input name="checkout" aria-describedby="checkout-hint"></label>
+        <p id="checkout-hint" class="muted">Leave blank to use a directory beside the main workspace’s checkout.</p>
+        <div><button id="workspace-submit" type="submit">Create workspace</button></div>
+      </fieldset>
+    </form>
+    <p id="workspace-message" role="status"></p>
+    <div id="import-progress" hidden>
+      <progress aria-label="Git import in progress"></progress>
+      <p class="muted" id="import-elapsed" role="timer"></p>
+      <p class="muted" id="import-activity"></p>
+    </div>
+  </main>
+</body>
+</html>

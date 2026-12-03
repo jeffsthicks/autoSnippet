@@ -1,0 +1,12 @@
+{
+  "statements": [
+    {
+      "id": "nat:add_zero",
+      "text": "For every natural number n, n + 0 = n."
+    },
+    {
+      "id": "nat:add_comm",
+      "text": "For any natural numbers m and n, m + n = n + m."
+    }
+  ]
+}
